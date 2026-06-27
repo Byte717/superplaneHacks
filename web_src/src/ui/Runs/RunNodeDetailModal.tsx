@@ -37,6 +37,7 @@ export function RunNodeDetailModal({
         aria-modal="true"
       >
         <RunNodeDetailContent
+          canvasId={canvasId}
           run={run}
           nodeId={nodeId}
           workflowNodes={workflowNodes}

@@ -13,7 +13,7 @@ const BLANK_INITIAL_MESSAGE =
 
 const TEMPLATE_NEXT_STEP_MESSAGE = "Tell me what you would like to do next in the canvas.";
 
-interface TemplateAgentBootContext {
+export interface TemplateAgentBootContext {
   instructions?: string;
   initialMessage?: string;
 }

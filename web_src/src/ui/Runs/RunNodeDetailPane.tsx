@@ -48,6 +48,7 @@ export function RunNodeDetailPane({
       resizeHandleTestId="run-node-detail-pane-resize-handle"
     >
       <RunNodeDetailContent
+        canvasId={canvasId}
         run={run}
         nodeId={nodeId}
         workflowNodes={workflowNodes}

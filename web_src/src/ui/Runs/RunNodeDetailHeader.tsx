@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Bot, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { SuperplaneComponentsNode as ComponentsNode } from "@/api-client";
 import { Button } from "@/components/ui/button";
 import { RunNodeIcon, RUN_NODE_ICON_SIZE } from "./RunNodeIcon";
@@ -11,6 +11,7 @@ export interface RunNodeDetailHeaderProps {
   nextNodeId: string | null;
   onClose: () => void;
   onNavigateNode?: (nodeId: string) => void;
+  onSendToAgent?: () => void;
 }
 
 export function RunNodeDetailHeader({
@@ -21,6 +22,7 @@ export function RunNodeDetailHeader({
   nextNodeId,
   onClose,
   onNavigateNode,
+  onSendToAgent,
 }: RunNodeDetailHeaderProps) {
   return (
     <div className="flex h-9 shrink-0 items-stretch justify-between border-b border-slate-200 pl-3">
@@ -60,6 +62,21 @@ export function RunNodeDetailHeader({
               onClick={() => nextNodeId && onNavigateNode(nextNodeId)}
             >
               <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        ) : null}
+        {onSendToAgent ? (
+          <div className="flex items-center px-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-6 gap-1.5 px-2 text-[13px] font-medium text-gray-700 hover:text-gray-900"
+              aria-label="Send execution to agent"
+              onClick={onSendToAgent}
+            >
+              <Bot className="h-3.5 w-3.5" />
+              Send to Agent
             </Button>
           </div>
         ) : null}

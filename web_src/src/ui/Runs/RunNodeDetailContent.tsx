@@ -4,12 +4,15 @@ import type {
   CanvasesCanvasRun,
   SuperplaneComponentsNode as ComponentsNode,
 } from "@/api-client";
+import { useMemo } from "react";
+import { buildRunNodeAgentChatContext, sendRunNodeExecutionToAgentChat } from "./runNodeAgentContext";
 import { RunNodeDetailHeader } from "./RunNodeDetailHeader";
 import { RunNodeDetailTabSection } from "./RunNodeDetailTabSection";
 import { useRunNodeDetailEscape, useRunNodeDetailTabs } from "./useRunNodeDetailTabs";
 import { useRunNodeDetailPresentation } from "./useRunNodeDetailPresentation";
 
 export interface RunNodeDetailContentProps {
+  canvasId: string;
   run: CanvasesCanvasRun;
   nodeId: string;
   workflowNodes?: ComponentsNode[];
@@ -22,6 +25,7 @@ export interface RunNodeDetailContentProps {
 }
 
 export function RunNodeDetailContent({
+  canvasId,
   run,
   nodeId,
   workflowNodes = [],
@@ -34,8 +38,33 @@ export function RunNodeDetailContent({
 }: RunNodeDetailContentProps) {
   const presentation = useRunNodeDetailPresentation({ run, nodeId, workflowNodes, executions });
   const { activeTab, selectTab } = useRunNodeDetailTabs(nodeId, presentation.tabAvailability);
+  const nodeExecution = useMemo(
+    () => executions.find((execution) => execution.nodeId === nodeId) ?? null,
+    [executions, nodeId],
+  );
+  const canSendToAgent = Boolean(nodeExecution && nodeExecution.result !== "RESULT_PASSED");
+  const agentContext = useMemo(
+    () =>
+      buildRunNodeAgentChatContext({
+        run,
+        nodeId,
+        nodeName: presentation.nodeName,
+        workflowNode: presentation.workflowNode,
+        execution: nodeExecution,
+        tabData: presentation.tabData,
+      }),
+    [nodeExecution, nodeId, presentation.nodeName, presentation.tabData, presentation.workflowNode, run],
+  );
 
   useRunNodeDetailEscape(onClose);
+
+  const handleSendToAgent = () => {
+    if (!agentContext) return;
+    sendRunNodeExecutionToAgentChat({
+      canvasId,
+      context: agentContext,
+    });
+  };
 
   return (
     <div
@@ -51,6 +80,7 @@ export function RunNodeDetailContent({
         nextNodeId={presentation.nextNodeId}
         onClose={onClose}
         onNavigateNode={onNavigateNode}
+        onSendToAgent={canSendToAgent && agentContext ? handleSendToAgent : undefined}
       />
 
       {isExecutionsLoading && !presentation.isTriggerNode ? (
